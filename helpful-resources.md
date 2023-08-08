@@ -9,9 +9,11 @@ Official books
 * Era Report - 3062
 * Era Report - 3145
 * Field Manual - 3085
+
 Erratas
 * [AToW errata](https://bg.battletech.com/wp-content/uploads/2022/06/A-Time-of-War-2022-06-06-v3.0.pdf)
 * [AToW companion errata](https://bg.battletech.com/wp-content/uploads/2021/06/A-Time-of-War-Companion-2021-06-06-v1.1.pdf)
+
 Useful links
 * [Sarna](https://www.sarna.net/wiki/Main_Page)
 * [Map](http://battletech.rpg.hu/dynmech/planets/ismap_standalone.php?era_id=0&id=1943)
