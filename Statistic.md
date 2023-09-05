@@ -1,4 +1,4 @@
-The _Stat_type is used in multiple locations in the project so clearly outlining how to create or define values for it seems important.
+The _Stat_ type is used in multiple locations in the project so clearly outlining how to create or define values for it seems important.
 
 The general notion is that a stat has the following shape for example
 
