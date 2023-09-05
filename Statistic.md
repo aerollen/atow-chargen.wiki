@@ -1,4 +1,4 @@
-The _Stat_ type is used in multiple locations in the project so clearly outlining how to create or define values for it seems important.
+The _Stat_ type is used in multiple locations in the project so clearly outlining how to create or define values for it seems important.  They are used by themselves, or as apart of _Experience_ or _Requirement_ types.
 
 The general notion is that a stat has the following shape for example
 
