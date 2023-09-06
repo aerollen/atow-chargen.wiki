@@ -1,7 +1,7 @@
 The _Experience_ type is commonly found when defining an _Affiliation_, _Background_, _Random Life Event_, or in the _Character Component_.  It is intended to represent an allocation of experience towards a specific _Stat_ or possible choice of _Stats_.  To this end all _Experience_ types contain a **Quantity** property which represents the allocation awarded by applying that _Experience_ object to the character.
 
 The four main shapes an _Experience_ object can take as as follows:
-```
+```typescript
 { Kind: Statistic.Attribute, Attribute: Attribute.Strength, Quantity: 100 }
 { Or: [
     { Kind: Statistic.Attribute, Attribute: Attribute.Strength },
