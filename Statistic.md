@@ -2,7 +2,7 @@ The _Stat_ type is used in multiple locations in the project so clearly outlinin
 
 The general notion is that a stat has the following shape for example
 
-```
+```typescript
 { Kind: Statistic.Attribute, Attribute: Attribute.Strength }
 { Kind: Statistic.Skill, Skill: Skill.Archery }
 { Kind: Statistic.Trait, Trait: Trait.Wealth }
