@@ -19,3 +19,9 @@ The four main shapes a _Requirement_ object can take as as follows:
 { Or: [{ Stage: 2, Name: 'Preparatory School' }, { Stage: 1, Name: 'Nobility' }]}
 ```
 In addition to appearing as a **Prereq** property on an object, like _Affiliation_ or _Background_ for example, it can also appear inside of an **If** property, like an _Experience_ object.
+
+In this way _Requirement_ is a `Stat` with the **Opt** property and either a **Level** or **Exp** property, an expression `{ Not: Requirement } | { [And | Or]: Requirement[] }`, or finally as some characteristic which has no unified representation.  The `Stat` is the most common version followed by the expression shape.
+
+A `Stat` requirement will always have an **Opt** property which will only allow the following string values: '>', '>=', '<', '<='.  This property will be paired with either the **Level** or **Exp** property, either of which will hold a number value.
+
+an expression requirement will come in two major substypes, properties which then expect an array of _Requirement_ or ones which only expect a single _Requirement_.  (There does not currently exist other expressions like **Xor**, **Nand**, etc.)
