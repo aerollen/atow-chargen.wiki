@@ -76,7 +76,7 @@ Requirements add a comparison and a level or XP threshold:
 {"Stat":"attribute:strength","Op":">=","Level":3}
 ```
 
-See [Experience](Experience) and [Requirement](Requirement) for the surrounding structures. Those pages still contain legacy examples pending revision.
+See [Experience](https://github.com/aerollen/atow-chargen/wiki/Experience) and [Requirement](https://github.com/aerollen/atow-chargen/wiki/Requirement) for the surrounding structures.
 
 Progression is catalog-backed: a kind can use XP per level or a threshold table. Traits can restrict valid signed levels, including skill-dependent levels. Character-aware skill costs also account for applicable learning traits; use the ledger's progression logic rather than assuming one universal conversion.
 

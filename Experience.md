@@ -100,7 +100,7 @@ Any of the four shapes may include an `If` requirement:
 
 The entry applies only when its requirement evaluates to **true** in the supplied context. False or unknown conditions do not apply. The applicable-entry helper removes the condition before handing the entry to the allocation UI.
 
-Requirements use the current stat/tag model. The [Requirement page](https://github.com/aerollen/atow-chargen/wiki/Requirement) still contains legacy examples pending revision.
+See [Requirement](https://github.com/aerollen/atow-chargen/wiki/Requirement) for the stat/tag model and true, false, and unknown evaluation results.
 
 ## Bindings and completed awards
 
