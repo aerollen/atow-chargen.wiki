@@ -119,7 +119,7 @@ Validation has several layers:
 | [bundled-data.spec.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/bundled-data.spec.ts) | Additional consistency/reachability checks over bundled choices and planned tags. |
 | Focused engine/component specs | Expected rule behavior and integration affected by the change. |
 
-Editor schema associations are in [.vscode/settings.json](https://github.com/aerollen/atow-chargen/blob/master/.vscode/settings.json). Some associations may need maintenance as files change; use the generated schema for life-events.json, not an obsolete life-event-modifiers.json filename.
+Editor schema associations are in [.vscode/settings.json](https://github.com/aerollen/atow-chargen/blob/master/.vscode/settings.json). Use the life-events.json association and its generated life-events.schema.json schema; keep associations current when adding or renaming files.
 
 If a new data shape is genuinely needed, update its TypeScript types, schema builder, parser/validation coverage, engine behavior, and UI consumers together. Generated schemas are outputs, not substitutes for those changes.
 

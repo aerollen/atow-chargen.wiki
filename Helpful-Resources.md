@@ -24,7 +24,7 @@ Use the [Catalyst Game Labs store](https://store.catalystgamelabs.com/) for publ
 ## Errata and printings
 
 - **Core rules:** [A Time of War errata v4.0, dated 17 November 2024](https://battletech.com/wp-content/uploads/sites/6/2025/06/92_A-Time-of-War-2024-11-17-v4.0.pdf), verified through the official downloads page on 11 December 2026. This replaces the old v3.0 link.
-- **Companion:** [Previously linked Companion errata v1.1, dated 6 June 2021](https://bg.battletech.com/wp-content/uploads/2021/06/A-Time-of-War-Companion-2021-06-06-v1.1.pdf). The legacy host could not be reached during this update; this link is retained as a historical reference, not verified as the latest release.
+- **Companion:** the earlier list referenced v1.1 dated 6 June 2021 (filename: A-Time-of-War-Companion-2021-06-06-v1.1.pdf). Neither the legacy host nor candidate publisher paths could be verified during this review, so the unavailable direct link has been retired. Check the publisher downloads or ask the publisher for a current copy; no newer version is asserted here.
 - Check the [publisher's downloads page](https://battletech.com/downloads/) for newer revisions rather than treating dated PDF links as permanently current.
 
 The core v4.0 document identifies printings from 2010, 2015, 2022, and 2023. It says the printing can be checked on book page 5, and its page references normally refer to the first printing. Record the printing and errata version when reporting a discrepancy; a PDF viewer's page index may differ from the printed page number.
@@ -54,7 +54,7 @@ The registry also contains `book:best-guess`, labelled **Best Guess**. It is a p
 These are research aids or discussions, not replacements for published rules and applicable official errata. Forum proposals and house rules are not automatically project policy.
 
 - [Sarna / BattleTechWiki](https://www.sarna.net/wiki/Main_Page): setting, sourcebook, and historical research.
-- [Legacy interactive map](http://battletech.rpg.hu/dynmech/planets/ismap_standalone.php?era_id=0&id=1943): retained from the earlier resource list; availability was not confirmed during this update. Check the selected era when using maps.
+- [Sarna Inner Sphere map galleries](https://www.sarna.net/wiki/Inner_Sphere#Inner_Sphere_Map_Galleries): era-labelled maps, replacing the unverified legacy interactive-map link. Check the map date against the campaign era.
 - [Trait Trifecta discussion](https://www.battletech.com/forums/index.php/topic,80670.0.html).
 - [Additional AToW module modifications](https://www.battletech.com/forums/index.php/topic,79306.0.html).
 - [Missing and minor sub-affiliations](https://www.battletech.com/forums/index.php/topic,61078.0.html).

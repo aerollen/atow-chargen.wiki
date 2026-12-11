@@ -106,15 +106,15 @@ The cleanup/copy wrappers invoke Windows PowerShell and assume repository-relati
 
 Sequential execution prevents cleanup from deleting output while the build is running. The copy step still copies the development build, while ghpage invokes a separate deploy builder; do not assume both outputs use identical settings.
 
-The sequential-script fix is currently present in the local working tree but has not yet been committed to the project repository. Until it lands, older checkouts may still contain the parallel cleanup/build command; inspect package.json before publishing.
+The publish steps run sequentially. Older checkouts may still contain the parallel cleanup/build command; inspect package.json before publishing.
 
 See [cleanup.ps1](https://github.com/aerollen/atow-chargen/blob/master/cleanup.ps1), [copy.ps1](https://github.com/aerollen/atow-chargen/blob/master/copy.ps1), and package.json before changing deployment behavior.
 
 ## Editor support and contributions
 
-[VS Code tasks](https://github.com/aerollen/atow-chargen/blob/master/.vscode/tasks.json) expose start/test commands. Their background problem matchers may need maintenance for the current builder; use actual CLI output to determine readiness.
+[VS Code tasks](https://github.com/aerollen/atow-chargen/blob/master/.vscode/tasks.json) expose start/test commands. The start task recognizes current Angular bundle completion/failure and local-server messages; the test task uses --watch=false and exits after one run. The obsolete Karma port-9876 browser launch has been removed in the accompanying editor configuration update.
 
-[Editor settings](https://github.com/aerollen/atow-chargen/blob/master/.vscode/settings.json) associate rule JSON with schemas, but the life-event association still references the obsolete life-event-modifiers filename.
+[Editor settings](https://github.com/aerollen/atow-chargen/blob/master/.vscode/settings.json) associate rule JSON with schemas, including life-events.json and life-events.schema.json in the accompanying editor configuration update.
 
 Keep changes scoped and explain the problem, approach, and checks performed. The [README](https://github.com/aerollen/atow-chargen/blob/master/README.md) permits AI-assisted contributions but asks for understandable changes and clear PR descriptions.
 
