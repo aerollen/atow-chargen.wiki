@@ -71,6 +71,7 @@ See [BACKLOG.md](https://github.com/aerollen/atow-chargen/blob/master/BACKLOG.md
 
 | Page | Purpose |
 | --- | --- |
+| [Save and load](https://github.com/aerollen/atow-chargen/wiki/Save-and-Load) | JSON downloads, restoration, compatibility, and warnings. |
 | [Wrap-up](https://github.com/aerollen/atow-chargen/wiki/Wrap-up) | Finishing requirements, XP adjustments, optimization, and limitations. |
 | [Rules authoring](https://github.com/aerollen/atow-chargen/wiki/Rules-authoring) | Editing rule JSON, timelines, schemas, and validation. |
 | [Statistic](https://github.com/aerollen/atow-chargen/wiki/Statistic) | Stat IDs, catalog parameters, choices/bindings, and XP identity. |
