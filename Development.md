@@ -100,11 +100,13 @@ The repository exposes these existing commands; they are **not** part of a norma
 | `npm run cleanup` | Runs cleanup.ps1, deleting contents beneath dist and docs. |
 | `npm run copy` | Copies browser build output into docs and creates docs/404.html from index.html. |
 | `npm run ghpage` | Runs the Angular GitHub Pages deploy target with /atow-chargen/ as the base path. |
-| `npm run publish` | Runs cleanup and build in parallel, then copy, then ghpage. |
+| `npm run publish` | Runs cleanup, build, copy, and ghpage sequentially using `run-s cleanup build copy ghpage`; stops if a step fails. |
 
 The cleanup/copy wrappers invoke Windows PowerShell and assume repository-relative paths. Publishing changes hosted content; use it only when intending to deploy.
 
-The current publish script has a cleanup/build race because those steps run in parallel. Review/fix that sequencing before relying on it as a reproducible deployment pipeline. Also note that the copy step copies the development build, while ghpage invokes a separate deploy builder; do not assume both outputs use identical settings.
+Sequential execution prevents cleanup from deleting output while the build is running. The copy step still copies the development build, while ghpage invokes a separate deploy builder; do not assume both outputs use identical settings.
+
+The sequential-script fix is currently present in the local working tree but has not yet been committed to the project repository. Until it lands, older checkouts may still contain the parallel cleanup/build command; inspect package.json before publishing.
 
 See [cleanup.ps1](https://github.com/aerollen/atow-chargen/blob/master/cleanup.ps1), [copy.ps1](https://github.com/aerollen/atow-chargen/blob/master/copy.ps1), and package.json before changing deployment behavior.
 
