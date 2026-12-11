@@ -4,6 +4,8 @@ A browser-based life-path character generator for *BattleTech: A Time of War*. T
 
 **[Open the character generator](https://aerollen.github.io/atow-chargen/)** · [Source code](https://github.com/aerollen/atow-chargen) · [Report a problem](https://github.com/aerollen/atow-chargen/issues)
 
+New here? You don't need to be a developer to help. [Report bugs, incorrect rules, or missing content](https://github.com/aerollen/atow-chargen/issues), or [join GitHub Discussions](https://github.com/aerollen/atow-chargen/discussions) to ask questions, share ideas, and talk about your experience with the generator.
+
 This wiki describes the current source implementation. The hosted application may lag behind source changes until the next deployment.
 
 ## Getting started
