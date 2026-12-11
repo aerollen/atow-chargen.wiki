@@ -1,19 +1,87 @@
-The _Stat_ type is used in multiple locations in the project so clearly outlining how to create or define values for it seems important.  They are used by themselves and as apart of _Experience_ or _Requirement_ types.
+# Statistics
 
-The general notion is that a stat has the following shape for example
+Statistics describe attributes, skills, and traits. The same stat reference is reused in experience awards, requirements, and the character's XP ledger.
 
-```typescript
-{ Kind: Statistic.Attribute, Attribute: Attribute.Strength }
-{ Kind: Statistic.Skill, Skill: Skill.Archery }
-{ Kind: Statistic.Trait, Trait: Trait.Wealth }
+## Source of truth
+
+- [catalog.json](https://github.com/aerollen/atow-chargen/blob/master/src/rules/catalog.json) defines stat IDs, labels, parameter domains, progression, and trait levels.
+- [catalog.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/catalog.ts) defines `StatRef`, parameter types, and catalog operations.
+- [experience.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/experience.ts) resolves player choices into awards.
+- [xp.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/xp.ts) handles bindings, XP aggregation, and character-aware skill progression.
+
+## Stat references
+
+A reference has a namespaced `Stat` ID and optional `Params`:
+
+```json
+{"Stat":"attribute:strength"}
+{"Stat":"skill:archery"}
+{"Stat":"trait:wealth"}
+{"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"}}
+{"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:edge"}}
 ```
 
-The basic layout is that the **Kind** property uses the _Statistic_ enum as defined in src/app/utils/common.ts and the value of the enum then determines the name of the next property.  So _Statistic.Attribute_ means there will also be an corresponding property named **Attribute** which is typed _Attribute_, which is an enum as outlined in the same file as above.  So in the above, the value would be _Attribute.Strength_.
+The namespace identifies the kind: `attribute`, `skill`, or `trait`. Use IDs, not display labels, in rule data. The catalog supplies labels and parameter formatting.
 
-The basic break down in the code is between Stats for Attributes (which are very simple), Skill (which can be complex), and Traits (which can be the most complex in certain cases).  As a general rule Skill Stats are always able to have an optional **Speciality** record, which is currently not supported.  Additionally some values of **Skill** may expect a non-optional property called **Subskill**.  A **Subskill** property has the type which is the enum corresponding to that skill or a string.  So for example, a `{ Kind: Statistic.Skill, Skill: Skill.Archery }` has no **Subskill** but `{ Kind: Statistic.Skill, Skill: Skill.Art, Subskill: '*' }` does.  Traits can become even more complex containing their own custom properties which are specific to that enum value, or reuse the **Skill** or **Attribute** property.  This means that usage of `'Skill' in stat` is not the property way to determine if _stat_ is a Skill, and instead `stat.Kind === Statistic.Skill` should be used instead.
+These references replace the old enum-based `Kind`, `Attribute`, `Skill`, `Trait`, and `Subskill` properties. The old `src/app/utils/common.ts` examples no longer describe the current model.
 
-In the case of the **Subskill** property there sometimes can be a special value which appears as a string value.  These values include: '\*', '\!'.  Both of these values indicate to the inner workings of the generator how to process a particular value.  Generally the '\*' can be thought of as the entry of 'any' in the rules.  For example `{ Kind: Statistic.Skill, Skill: Skill.Art, Subskill: '*' }` would display an entry for Art with an area for the user to fill in for declaring what the values of '\*' will be.  An invalid usage might be `{ Kind: Statistic.Skill, Skill: Skill.Acrobatics, Subskill: '*' } //THIS IS WRONG!` because the **Acrobatics** skill has an enum defined which declares its allowed substypes its type will expect a value for **Subskill**, but it may appear absent in certain intermediate steps.  To write a specific values of an **Acrobatics** skill instead it should be `{ Kind: Statistic.Skill, Skill: Skill.Acrobatics, Subskill: Acrobatics.FreeFall }` for example.  The behavior of the '!' will cause the value to be filled in with a value determined based on the characters current affiliation.  For example if the character is a **capellan** `{ Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: '!' }` would be automatically transformed to `{ Kind: Statistic.Skill, Skill: Skill.Protocol, Subskill: 'Capellan' }` during the generation process.
+## Parameters
 
-An alternative value for the **Subskill** property is an _RegExp_ type instead.  This will assume that the capture group will be used as apart of the provided expression for replacing the text.  For example if you had a skill `{ Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: /History of $1/ }` and a user input the value of _House Steiner_ then the final value would be `{ Kind: Statistic.Skill, Skill: Skill.Interest, Subskill: 'History of House Steiner' }`.
+Parameter definitions come from both the individual stat and its kind. A domain declares one of:
 
-A comprehensive list of which skills and traits have specific properties can be found at src/app/utils/common.ts additionally the compiler should give you an error if an expected value is missing or incorrect.
+| Domain | Meaning |
+| --- | --- |
+| `Options` | A closed list of IDs and display labels. Store the option ID. |
+| `Open: true` | Free text, such as an Art subskill. |
+| `Ref` | A reference to a stat of the specified kind. |
+| `Entities: "phenotypes"` | Phenotype identities supplied by the catalog. |
+
+`Required: true` marks a parameter that must be supplied. `Label`, `Prefix`, `Suffix`, and `Hidden` control presentation; hidden values still contribute to identity.
+
+For example, Acrobatics requires a subskill from its closed options; Art requires a free-text subskill. Do not invent parameter names or option values: consult the catalog.
+
+## Concrete values, choices, and bindings
+
+A parameter value is either a concrete string or an explicit instruction:
+
+```json
+{"Stat":"skill:art","Params":{"subskill":"Painting"}}
+{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}}
+{"Stat":"skill:interest","Params":{"subskill":{"Choose":"History of {}"}}}
+{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}}
+```
+
+- A string is an option ID, free text, or stat ID, according to its domain.
+- `Choose: true` asks the player for a value.
+- A string-valued `Choose` inserts the player's text where `{}` appears.
+- `Bind` takes its value from the named character-choice binding. For example, an affiliation supplies the affiliation-specific Protocol subskill.
+
+These explicit objects replace the former `*`, `!`, and regular-expression conventions. An omitted required parameter is also presented as an open choice by the experience helpers.
+
+Before an XP award is produced, required parameters must be supplied and choice/binding objects must resolve to strings. Unresolved bindings do not produce a completed award.
+
+## Identity and XP
+
+A ledger entry is identified by the stat ID plus its parameter values. Different subskills and different parameterized trait instances can therefore hold separate XP totals. Use the catalog's key and label operations rather than constructing identities or display text manually.
+
+A stat reference alone does not award XP. Experience entries add `Quantity`:
+
+```json
+{"Stat":"attribute:strength","Quantity":100}
+```
+
+Requirements add a comparison and a level or XP threshold:
+
+```json
+{"Stat":"attribute:strength","Op":">=","Level":3}
+```
+
+See [Experience](Experience) and [Requirement](Requirement) for the surrounding structures. Those pages still contain legacy examples pending revision.
+
+Progression is catalog-backed: a kind can use XP per level or a threshold table. Traits can restrict valid signed levels, including skill-dependent levels. Character-aware skill costs also account for applicable learning traits; use the ledger's progression logic rather than assuming one universal conversion.
+
+## Known limitation: skill specialties
+
+Skills inherit the optional `speciality` parameter. Its presence in the data model does **not** mean specialty purchasing is complete: adding/removing specialties currently does not charge XP, and specialties distinguish ledger entries instead of remaining attached to the underlying skill/subskill.
+
+The deferred work in [BACKLOG.md](https://github.com/aerollen/atow-chargen/blob/master/BACKLOG.md) covers 20-XP addition/removal costs, GM approval, one specialty per skill/subskill, preserved underlying XP, and persisted transaction costs.
