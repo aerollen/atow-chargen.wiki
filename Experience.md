@@ -1,30 +1,134 @@
-The _Experience_ type is commonly found when defining an _Affiliation_, _Background_, _Random Life Event_, or in the _Character Component_.  It is intended to represent an allocation of experience towards a specific _Stat_ or possible choice of _Stats_.  To this end all _Experience_ types contain a **Quantity** property which represents the allocation awarded by applying that _Experience_ object to the character.
+# Experience
 
-The four main shapes an _Experience_ object can take as as follows:
-```typescript
-{ Kind: Statistic.Attribute, Attribute: Attribute.Strength, Quantity: 100 }
-{ Or: [
-    { Kind: Statistic.Attribute, Attribute: Attribute.Strength },
-    { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity}], Quantity: -50 }
-{ Pick: { Count: 2, Options: [
-    { Kind: Statistic.Attribute, Attribute: Attribute.Strength },
-    { Kind: Statistic.Attribute, Attribute: Attribute.Dexterity},
-    { Kind: Statistic.Attribute, Attribute: Attribute.Reflexes}], Quantity: 25 }
-{ Set: { Options: [
-    ...EnumMap(Attribute).map<Stat>(att => { return { Kind: Statistic.Attribute, Attribute: <Attribute>att, Limit: 200 }}),
-    ...EnumMap(Trait).map<Stat>(trait => { return { Kind: Statistic.Trait, Trait: trait, Limit: 200 }}),
-    ...EnumMap(Skill).map<Stat>(skill => { return { Kind: Statistic.Skill, Skill: skill, Limit: 35 }})]}, Quantity: 135 }
+An `Experience` entry describes a fixed XP award or a choice of where XP goes. Rule data uses these entries for affiliations, life modules, and education. Life-event allocation also uses the shared XP-selection components.
+
+Every entry has a signed `Quantity`. Positive values add XP; negative values take XP away. XP is not the same as a stat's level: progression and applicable modifiers determine the resulting level.
+
+## Source of truth
+
+- [rules-data.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/rules-data.ts): Experience and option-entry types.
+- [experience.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/experience.ts): bindings, conditions, option expansion, awards, and resolution.
+- [exp.component.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/exp/exp.component.ts): allocation UI.
+- [xp.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/xp.ts): XP ledger and character-aware progression.
+
+The examples below illustrate data shapes, not new game rules. See [Statistic](https://github.com/aerollen/atow-chargen/wiki/Statistic) for stat IDs and parameters.
+
+## Four allocation shapes
+
+### Fixed award
+
+```json
+{"Stat":"attribute:strength","Quantity":100}
 ```
-In addition to these four, there is also an optional property of **If**.  The **If** property can be applied to any _Experience_ and will be connected to a _Requirement_ type.  The value of the property is checked before its experience payload is applied and is only applied when the _Requirement_ is `true`.  A simple example of the **If** property can be seen below.
-```typescript
-{ Kind: Statistic.Attribute, Attribute: Attribute.Strength, Quantity: 100, If: { IsClanner: false } }
+
+Adds 100 XP to Strength. A parameterized stat can still require player input before it becomes an award:
+
+```json
+{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":30}
 ```
-In this instance the _Experience_ will only apply when the **If** property evaluates to true, in this instance if they are not a clanner.
 
-In this way _Experience_ is either: a `Stat`; an **Or** property containing an array of _Stat_ values; a **Pick** property, which has a **Count** and **Options** sub-properties where **Options** is an `Array<Stat>`; and finally a **Set** property which is similar in shape to a **Pick** but lacks a **Count** sub-property and instead often has a **Limit**.  The _Experience_ is rendered by its respective _Exp-Component_, for example: **Or** is rendered by the _OrExpComponent_.
+### Or: choose one
 
-Behavior of the **Or** component will display a dropdown which is populated with values as defined by the values in the array.  When a value is selected, the _Stat_ is combined with the **Quantity** to produce a valid singular _Experience_ entry which functions the same as if it was just the default `Stat & { Quantity: number }` shape.
+```json
+{
+  "Or":[
+    {"Stat":"attribute:strength"},
+    {"Stat":"attribute:dexterity"}
+  ],
+  "Quantity":-50
+}
+```
 
-The **Pick** component will display options like the **Or** but will restrict subsequent options from re-selected an already selected value, this is done another of times equal to the **Count** property.  If an entry appears more than once in the **Options** property for a **Pick** component then it will still be select-able in subsequent values until all usages are consumed.  The **Quantity** property is then applied to each selected values in sequence generating values of the default shape.
+The player chooses one stat and receives the entire signed Quantity in it. Here, the chosen attribute loses 50 XP. Required parameters must also be completed.
 
-The **Set** component functions similar to the **Pick** component however instead of the **Quantity** property being applied to each value, it instead allows the user to specify how much from the total of **Quantity** to apply.  While the remaining **Quantity** is non-zero the user will be given a new choice from the **Options** property.  In this way its like a **Pick** but instead of declaring a **Count** it will take as many _Experience_ objects as needed to consume all of the allocated **Quantity**.  This can be combined with a **Limit** property which prevents more than the **Limit** being spend on a particular entry.  In the example, the `EnumMap(Skill).map<Stat>(skill => { return { Kind: Statistic.Skill, Skill: skill, Limit: 35 }})` means that any skill is a select-able option but no more than 35 can be spent on each selected **Skill**.  For example: if a player was using the **Set** above they might spend 30 and 35 on two different **Skill** options then use the remaining 70 on some combination of **Trait** or **Attribute** options.
+### Pick: choose a fixed number
+
+```json
+{
+  "Pick":{
+    "Count":2,
+    "Options":[
+      {"Stat":"attribute:strength"},
+      {"Stat":"attribute:dexterity"},
+      {"Stat":"attribute:reflexes"}
+    ]
+  },
+  "Quantity":25
+}
+```
+
+The player makes two selections, **each** receiving 25 XP: 50 XP total. An option can be selected as many times as the list contains it; duplicate entries intentionally provide additional uses. Parameter choices are completed for each selection.
+
+### Set: divide a shared budget
+
+```json
+{
+  "Set":{
+    "Options":[
+      {"AnyOf":"attribute","Limit":200},
+      {"AnyOf":"trait","Limit":200},
+      {"AnyOf":"skill","Limit":35}
+    ]
+  },
+  "Quantity":135
+}
+```
+
+The player divides 135 XP among the offered options. Unlike Pick, Quantity is the **whole budget**, not an award per selection.
+
+For example, 30 XP in one skill, 35 in another, and 70 in an attribute consumes the budget. A selected option's Limit caps its allocation magnitude; without a Limit, the whole pool magnitude is the cap. Negative budgets allocate losses rather than gains.
+
+The UI tracks assigned and remaining XP. Completion requires valid selections and the full budget to be assigned. Selected option entries are unavailable to subsequent rows; duplicate entries can provide additional selections.
+
+## Option lists and limits
+
+Pick and Set accept explicit stat references or `{"AnyOf":"skill"}`-style entries. AnyOf expands to every catalog stat of that kind and carries its optional Limit to the expanded options. Required stat parameters are still selected separately.
+
+Or accepts explicit stat references, not AnyOf entries. Limit is allocation metadata on Pick/Set options; its budget-capping behavior belongs to Set. It does not change Pick's fixed Quantity per selection or define a character-wide maximum.
+
+## Conditional experience
+
+Any of the four shapes may include an `If` requirement:
+
+```json
+{
+  "Stat":"attribute:strength",
+  "Quantity":100,
+  "If":{"Tag":"location:inner-sphere"}
+}
+```
+
+The entry applies only when its requirement evaluates to **true** in the supplied context. False or unknown conditions do not apply. The applicable-entry helper removes the condition before handing the entry to the allocation UI.
+
+Requirements use the current stat/tag model. The [Requirement page](https://github.com/aerollen/atow-chargen/wiki/Requirement) still contains legacy examples pending revision.
+
+## Bindings and completed awards
+
+```json
+{
+  "Stat":"skill:protocol",
+  "Params":{"subskill":{"Bind":"affiliation"}},
+  "Quantity":20
+}
+```
+
+Bindings substitute values supplied by character choices. Choose objects request player input, including templates such as `{"Choose":"History of {}"}`. Omitted required parameters also request a value.
+
+The normal flow is:
+
+1. Resolve available bindings, including those inside conditions and option lists.
+2. Evaluate conditions in the caller's context.
+3. Expand options and collect selections, parameters, and allocations.
+4. Produce concrete awards: Stat, optional string-valued Params, and Quantity.
+
+Unresolved choices, missing required parameters, or unresolved bindings prevent an individual reference from becoming an award. Unknown bindings remain unresolved; they are not silently replaced with text.
+
+The components report changes as `{add: Award[], remove: Award[]}`, allowing earlier choices to be replaced without retaining their previous XP.
+
+## Totals and resolved character state
+
+For entry totals, fixed awards, Or, and Set each count Quantity once; Pick counts Count × Quantity. Filter conditional entries before totaling the applicable list.
+
+Concrete awards aggregate by catalog identity: stat ID plus parameter values. The resolved character state additionally handles opposed traits, trait bounds/refunds, and applicable Language/Illiterate interaction. Use the shared resolution and ledger helpers for displays, prerequisite checks, and pool previews rather than treating raw award sums as the final character state.
+
+Specialty transaction costs and adding new traits during wrap-up remain deferred work; see [BACKLOG.md](https://github.com/aerollen/atow-chargen/blob/master/BACKLOG.md). Allocation support alone does not imply that every purchase restriction is implemented.
