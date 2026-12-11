@@ -1,45 +1,87 @@
-Most components can be broken down into one of three types: Timeline Components, Experience Components, and Other Components.  The general purpose here is to try and give a general explanation of when certain components are useful and how they interact.
+# Components
 
-# Timeline Components
-These components are generally displayed in the center of the screen and will contain text and options for a user to select.  They will generally advance to the next stage once the current one is completed.  Examples of timeline components include: _newaff_, _random-life-event_, _stage0_, _stage1_, _stage2_, _stage3_, and _stage4_.  The _newaff_ and _random-life-event_ components are outliers among these kinds of components because they can happen at any, in the case of _newaff_; or every, in the case of _random-life-event_, of the numbered stages.  It is also important to note that _stage3_ is optional and that _stage3_ and _stage4_ are repeatable.  The data displayed in any of these sections is dependent on the current year during the character creation process.
+This page maps the current Angular UI to its responsibilities. The rule data and engine supply catalog definitions, timeline views, requirements, and XP calculations; components present choices and report the player's selections.
 
-## Stages
-These are the Timeline Components which control the options that a user can select from.  When selected they will populate in the middle section above whatever is already there.  Each stage component will access its needed data from its respective timeline services like the _Backgrounds_ and _Affiliation_ services.  The stages go in numerical order from lowest to highest and represent the same named concepts as found in the **A Time of War** game manual.
+## Application and character layout
 
-### Stage 0
-This stage contains the _default-exp_ component which handles populating the experience a user gets depending on their age.  During this stage the user selects an _Affiliation_ as well as a _SubAffiliation_.  This stage does not include a _random-life-event_ or _newaff_ component.
+- [AppComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/app.component.ts) owns New, Save, and Load. Save downloads JSON; Load validates the file, opens a new character form, replays its choices, and reports anything that could not be restored.
+- [CharacterComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/character/character.component.ts) coordinates stages, accumulated tags, resolved XP, requirements, and wrap-up state.
+- [VitalsComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/character/vitals/vitals.component.ts) provides character details such as name, starting year/age, target XP, and archetype.
 
-### Stage 1 & 2
-These stages will advance the timeline a fixed amount that does not vary based on the selection.  During this stage the user can optionally select a _newaff_ and will have a _random-life-event_.
+The left summary panel (the **shore**) displays vitals, XP, and requirements. The main area (the **river**) displays the life path, with newer stages above older ones. Component dependencies follow chronological order even though the visual order is reversed.
 
-### Stage 3: Eductation
-This stage is optional and potentially repeatable.  TODO: add more info
+Once wrap-up is opened, Life Path and Wrap-up tabs share the river. The shore remains available, and summary/action panels can be collapsed.
 
-### Stage 4: Real Life
-This stage is repeatable.  TODO: add more info
+## Life-path components
 
-## Other Components
-The _newaff_ component is an optional component that is displayed on stages 1 to 4.  When selected it will allow the user to pick a new affiliation which will apply to the character from that point on at the completion of the current stage.
+| Stage | Component | Responsibility |
+| --- | --- | --- |
+| 0 — Affiliation | [Stage0Component](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/stage0/stage0.component.ts) | Initial affiliation/subaffiliation, language XP, default awards/requirements, and birth phenotype where available. |
+| 1 — Early Childhood | [ModuleStageComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/module-stage/module-stage.component.ts) | Select a life module and any module option; allocate XP and complete the stage's event/affiliation choices. |
+| 2 — Late Childhood | Same shared module component | Offers Stage 2 modules using the incoming year, affiliation, and earlier tags. |
+| 3 — Higher Education | [Stage3Component](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/stage3/stage3.component.ts) | Select a school and its fields/levels, allocate school and field XP, and account for duration. |
+| 4 — Real Life | Same shared module component | Offers Stage 4 modules and handles repeated-module XP rules. |
 
-The _random-life-event_ component is a required component that is displayed on stages 1 to 4.  The user will be given a random result of 2d6 and given flexible experience to spend.
+There are no separate Stage1, Stage2, or Stage4 component classes. Stages 3 and 4 can be added after childhood when available; the character component controls completion, remaining time, adding stages, and removing the latest stage.
 
-# Experience Components
-The experience components are how a user actually selects stats when building their character.  They come in 5 main flavors: _exp_, _or_, _pick_, _set_, and _star_.
+Availability comes from the year-specific rule view and prerequisite context. Duration comes from module/school data, including option duration modifiers and until-age cases; do not assume every childhood selection advances time by one hard-coded duration. Repeated Stage 4 modules retain skill awards while excluding repeated attribute/trait awards through the shared filtering helper.
 
-## Exp Component
-An _exp_ component takes a the following inputs: `Experience[]`, and an optional `{ Quantity: number, Options: Stat[] }`.  Internally the component will parse each of the `Experience` inputs and use either the _exp_ pipe to render the input or delegate to one of the follow components: _or_, _pick_, _set_, or _star_.  The optional parameter is used for populating flexible experience and is implemented via the _set_ component.
+### Shared stage behavior
 
-## Or Component
-This component renders an html select box which is populated by its input parameters.  The user is able to make a single selection from the list.  The information is rendered via the _stat_ pipe.  This is useful when having a user make a single choice from a collection of options.
+[StageComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/stage.ts) is an abstract directive base, not a separately rendered life stage. Stages after Stage 0 share:
 
-## Pick Component
-This component is used to specify a user having to select some number of options from a list of choices.  Internally the component is rendered as iterative _or_ components with prior indexes disallowed.  Additionally if there is extra information that needs to be specified this component renders it as apart of this selection.  The _enlist_ parameter is used to flag if this should be displayed inside of an html `<li>` tag.
+- Incoming affiliation, birth year, earlier tags, and suggested life-event modifiers.
+- Bound/conditional experience and residual prerequisites.
+- Optional affiliation change and random life event.
+- Completion/change events and an output year for the next stage.
 
-## Set Component
-This component is used to assign up to some limit of exp towards the allowed choices.  When an option has zero exp assigned to it, it will be removed from the list.  If an option does not define a limit then the max value will be the remaining exp total.  The _enlist_ parameter is used to flag if this should be displayed inside of an html `<li>` tag.
+The stage context knows the supplied tags but omits a stat context. This lets unresolved stat prerequisites remain for later fulfillment. See [Requirement](https://github.com/aerollen/atow-chargen/wiki/Requirement).
 
-## Star Component
-This component is how the `*` value of selections like a subskill or the trigger on a compulsion are implemented.  They are an html text input.
+### Affiliation selection
 
-# Other Components
-TODO: write this
+[NewaffComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/newaff/newaff.component.ts) composes [AffComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/newaff/aff/aff.component.ts) and [SubaffComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/newaff/subaff/subaff.component.ts).
+
+Despite its name, newaff is also used for **initial selection in Stage 0**, not only later affiliation changes. Later stages use it optionally; the stage layer applies the appropriate affiliation-change rules and propagates the resulting affiliation/year.
+
+Stage 0 additionally uses [DefaultExpComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/stage0/default-exp/default-exp.component.ts) and [DefaultReqsComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/stage0/default-reqs/default-reqs.component.ts) to present starting awards and requirements.
+
+### Random life events
+
+[RandomLifeEventComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/random-life-event/random-life-event.component.ts) handles the roll, suggested/custom modifiers, rerolls, acceptance, and allocation of the signed outcome XP.
+
+Dice, outcomes, stage-specific XP, and restricted allocation categories come from rule data. Accepted rolls retain their accepted modifier selections when saved/restored; loading does not reroll the event.
+
+## Experience-selection components
+
+| Component | Responsibility |
+| --- | --- |
+| [ExpComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/exp/exp.component.ts) | Render fixed awards and delegate Or, Pick, Set, and parameter choices. Its inputs are values (Experience[]) and optional flexible experience. |
+| [OrExpComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/or-exp/or-exp.component.ts) | Choose one stat and complete its parameters. |
+| [PickExpComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/pick-exp/pick-exp.component.ts) | Make Count selections, each worth Quantity XP; respect option multiplicity. Repeated identical free-text options can render directly as text choices. |
+| [SetExpComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/set-exp/set-exp.component.ts) | Divide a signed XP budget into valid allocations, enforcing option caps and tracking completion. |
+| [StatChoiceComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/stat-choice/stat-choice.component.ts) | Collect catalog-defined open parameters through option lists or free text. |
+
+There is no separate star component. Explicit Choose/Bind parameter objects replace the old asterisk/exclamation-mark conventions.
+
+Bindings and conditions are applied before entries reach ExpComponent. Child widgets emit AwardChange additions/removals, preventing replaced choices from retaining old awards. The components expose completion state and snapshot/restore methods.
+
+See [Experience](https://github.com/aerollen/atow-chargen/wiki/Experience) for allocation semantics and [Statistic](https://github.com/aerollen/atow-chargen/wiki/Statistic) for parameter domains.
+
+## Wrap-up
+
+[WrapUpStepComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/wrap-up-step/wrap-up-step.component.ts) receives sourced requirements, base awards, adjustments, birth context, and an XP pool. It builds attribute, skill, and trait summaries, evaluates requirements, and handles permitted adjustments/optimization.
+
+[WrapUpStatRowComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/stages/wrap-up-step/wrap-up-stat-row.component.ts) presents the shared stat-row UI and emits adjustment requests; the parent owns the calculation and validation logic. CharacterComponent retains the adjustments when the wrap-up view is recreated.
+
+Adding entirely new traits during wrap-up and complete specialty purchase/removal accounting remain deferred; see [BACKLOG.md](https://github.com/aerollen/atow-chargen/blob/master/BACKLOG.md). Existing summary/adjustment controls do not imply these features are complete.
+
+## Supporting presentation and engine layers
+
+- [RequirementDisplayComponent](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/reqs/requirement-display.component.ts) renders nested requirements, also in the compact shore summary.
+- Stat, experience, requirement, citation, and archetype pipes format data for display.
+- [RevealScrollDirective](https://github.com/aerollen/atow-chargen/blob/master/src/app/chargen/character/reveal-scroll.directive.ts) supports revealing newly available sections; [RiverExpColumnAlignDirective](https://github.com/aerollen/atow-chargen/blob/master/src/app/utils/river-exp-column-align.directive.ts) aligns XP columns.
+- [RulesService](https://github.com/aerollen/atow-chargen/blob/master/src/app/rules-engine/rules.service.ts) provides the bundled rules through the shared Rules API. It replaces the old page's separate Backgrounds/Affiliation timeline-service description.
+- The rules engine handles year-specific views, tags, evaluation, catalog identity, and XP resolution. Reuse these helpers rather than duplicating rules in templates.
+- [saved.ts](https://github.com/aerollen/atow-chargen/blob/master/src/app/character/saved.ts) defines the versioned saved-choice format. Save/load replays stable IDs and parameter selections rather than serializing live Angular components.
+
+When changing a component, check its adjacent specs and the shared engine behavior it calls. Keep presentation changes separate from rule-data and XP-accounting changes where possible.
