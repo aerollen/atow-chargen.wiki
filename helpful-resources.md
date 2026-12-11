@@ -17,7 +17,8 @@ Erratas
 Useful links
 * [Sarna](https://www.sarna.net/wiki/Main_Page)
 * [Map](http://battletech.rpg.hu/dynmech/planets/ismap_standalone.php?era_id=0&id=1943)
-* https://bg.battletech.com/forums/index.php?topic=80670.0
-* https://bg.battletech.com/forums/index.php?topic=79306.0
-* https://bg.battletech.com/forums/index.php?topic=61078.0
-* https://bg.battletech.com/forums/index.php?topic=58381.0
+* [Battletech Forms: How many characters have the Trait Trifecta ?](https://www.battletech.com/forums/index.php/topic,80670.0.html)
+* [Battletech Forms: List of additional ATOW module modifications](https://www.battletech.com/forums/index.php/topic,79306.0.html)
+* [Battletech Forms: Missing and minor sub-affiliations](https://www.battletech.com/forums/index.php/topic,61078.0.html)
+* [Battletech Forms: Aging clarification](https://www.battletech.com/forums/index.php/topic,58381.0.html)
+* [Battletech Forms: Index of Daryk's AToW Tweaks](https://www.battletech.com/forums/index.php/topic,66244.0.html)
