@@ -84,6 +84,11 @@ See [BACKLOG.md](https://github.com/aerollen/atow-chargen/blob/master/BACKLOG.md
 | [Components](https://github.com/aerollen/atow-chargen/wiki/Components) | Current Angular UI and its relationship to the rules engine. |
 | [Helpful resources](https://github.com/aerollen/atow-chargen/wiki/helpful-resources) | Books, errata, and community references. |
 
+## Contributor skills
+
+- [Rules audit](Rules-audit-skill) — investigate a finding and verify corrections.
+- [Run the app](Run-app-skill) — smoke-test the character workflow in Chromium.
+
 ## Feedback and rule sources
 
 Please report program bugs, incorrect rule values, missing content, or documentation problems through [GitHub issues](https://github.com/aerollen/atow-chargen/issues). Include the relevant year, choices, observed/expected behavior, and book/page or errata reference when applicable. A [BattleTech forum discussion](https://www.battletech.com/forums/index.php/topic,92119.0.html) is also available.
